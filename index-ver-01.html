@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Booster - AI Prompt Enhancer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-blue: #0080ff;
+            --primary-white: #ffffff;
+            --accent-cyan: #00d4ff;
+            --danger-red: #ff3366;
+            --warning-yellow: #ffcc00;
+            --success-green: #00ff88;
+            --dark-bg: #0a0f1b;
+            --darker-bg: #05080f;
+            --card-bg: rgba(10, 20, 40, 0.9);
+            --border-glow: rgba(0, 128, 255, 0.5);
+            --sidebar-width: 280px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0f1b 0%, #05080f 100%);
+            color: var(--primary-white);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Circuit Board Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(0, 128, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 128, 255, 0.02) 2px,
+                    rgba(0, 128, 255, 0.02) 4px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 128, 255, 0.02) 2px,
+                    rgba(0, 128, 255, 0.02) 4px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Data Stream Animation */
+        .data-stream {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.1;
+        }
+
+        .data-line {
+            position: absolute;
+            width: 1px;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, var(--primary-blue), transparent);
+            animation: dataFlow 3s linear infinite;
+        }
+
+        @keyframes dataFlow {
+            0% { transform: translateY(-100px); }
+            100% { transform: translateY(100vh); }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, rgba(10, 20, 40, 0.98) 0%, rgba(5, 8, 15, 0.98) 100%);
+            border-right: 1px solid var(--border-glow);
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            background: linear-gradient(135deg, rgba(0, 128, 255, 0.2) 0%, rgba(0, 212, 255, 0.1) 100%);
+            border-bottom: 1px solid var(--border-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 128, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .sidebar-logo {
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            opacity: 0.7;
+            text-transform: uppercase;
+            margin-top: 0.5rem;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            color: var(--primary-white);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .sidebar-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(0, 128, 255, 0.2), transparent);
+            transition: width 0.3s ease;
+        }
+
+        .sidebar-item:hover::before {
+            width: 100%;
+        }
+
+        .sidebar-item:hover {
+            border-left-color: var(--primary-blue);
+            padding-left: 2rem;
+        }
+
+        .sidebar-item.active {
+            background: rgba(0, 128, 255, 0.15);
+            border-left-color: var(--accent-cyan);
+        }
+
+        .sidebar-item i {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            color: var(--primary-white);
+            padding: 0.7rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-toggle:hover {
+            background: rgba(0, 128, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .sidebar-toggle.shifted {
+            left: calc(var(--sidebar-width) + 20px);
+        }
+
+        /* Main Container */
+        .main-container {
+            margin-left: var(--sidebar-width);
+            position: relative;
+            z-index: 2;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .main-container.expanded {
+            margin-left: 0;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, rgba(0, 128, 255, 0.1) 0%, rgba(0, 212, 255, 0.05) 100%);
+            border-bottom: 1px solid var(--border-glow);
+            padding: 1rem 0;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-blue), transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .logo {
+            margin-left: 4rem;
+            font-size: 2rem;
+            font-weight: 200;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(0, 128, 255, 0.5);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-online {
+            background: var(--success-green);
+            box-shadow: 0 0 15px var(--success-green);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        /* Content Card */
+        .content-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .content-header {
+            background: linear-gradient(90deg, rgba(0, 128, 255, 0.2) 0%, transparent 100%);
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--border-glow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .content-badge {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--accent-cyan);
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .content-body {
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* Form Controls */
+        .form-control, .form-select {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-glow);
+            color: var(--primary-white);
+            border-radius: 8px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(0, 0, 0, 0.7);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+            color: var(--primary-white);
+            outline: none;
+        }
+
+        .form-label {
+            color: var(--accent-cyan);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Textarea - Increased height */
+        .input-textarea {
+            min-height: 300px; /* Increased from 200px */
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: var(--primary-white);
+            resize: vertical;
+        }
+
+        .input-textarea:focus {
+            background: rgba(0, 0, 0, 0.7);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+            color: var(--primary-white);
+            outline: none;
+        }
+
+        /* Output Area */
+        .output-area {
+            min-height: 300px; /* Increased to match input */
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: var(--primary-white);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        /* Buttons */
+        .action-btn {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-cyan) 100%);
+            border: none;
+            color: var(--dark-bg);
+            padding: 0.6rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 25px rgba(0, 128, 255, 0.5);
+        }
+
+        .action-btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary-blue);
+            color: var(--primary-white);
+        }
+
+        .action-btn-outline:hover {
+            background: var(--primary-blue);
+            color: var(--dark-bg);
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 128, 255, 0.2);
+            border: 1px solid var(--border-glow);
+            color: var(--primary-white);
+            padding: 0.4rem 0.8rem;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: rgba(0, 128, 255, 0.4);
+        }
+
+        .copy-btn.copied {
+            background: rgba(0, 255, 136, 0.3);
+            border-color: var(--success-green);
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+
+        .toast {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            color: var(--primary-white);
+        }
+
+        .toast-header {
+            background: rgba(0, 128, 255, 0.2);
+            border-bottom: 1px solid var(--border-glow);
+        }
+
+        .toast-body {
+            color: var(--primary-white);
+        }
+
+        .btn-close {
+            filter: invert(1);
+        }
+
+        /* Content Type Selector */
+        .content-type-selector {
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            
+            .main-container {
+                margin-left: 0;
+            }
+            
+            .sidebar-toggle.shifted {
+                left: 20px;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--darker-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-blue);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-cyan);
+        }
+    </style>
+</head>
+<body>
+    <!-- Data Stream Animation -->
+    <div class="data-stream" id="dataStream"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">Content Booster</div>
+            <div class="sidebar-subtitle">AI Prompt Enhancer</div>
+        </div>
+        <nav class="sidebar-menu">
+            <div class="sidebar-item active" data-category="email">
+                <i class="bi bi-envelope"></i>
+                <span>Email</span>
+            </div>
+            <div class="sidebar-item" data-category="design">
+                <i class="bi bi-palette"></i>
+                <span>Design</span>
+            </div>
+            <div class="sidebar-item" data-category="code">
+                <i class="bi bi-code-slash"></i>
+                <span>Code</span>
+            </div>
+            <div class="sidebar-item" data-category="image">
+                <i class="bi bi-image"></i>
+                <span>Image</span>
+            </div>
+            <div class="sidebar-item" data-category="content">
+                <i class="bi bi-file-text"></i>
+                <span>Content</span>
+            </div>
+            <hr class="border-secondary my-3 mx-3">
+            <div class="sidebar-item" id="resetAllBtn">
+                <i class="bi bi-arrow-clockwise"></i>
+                <span>Reset All</span>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Sidebar Toggle -->
+    <button class="sidebar-toggle shifted" id="sidebarToggle">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <!-- Main Container -->
+    <div class="main-container" id="mainContainer">
+        <!-- Header -->
+        <header class="header">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <div class="logo">
+                            CONTENT BOOSTER
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <span class="status-indicator status-online"></span>
+                        <span>SYSTEM ACTIVE</span>
+                        <span class="ms-3" id="currentDateTime"></span>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button class="action-btn me-2" id="clearAllBtn">
+                            <i class="bi bi-trash"></i> CLEAR
+                        </button>
+                        <button class="action-btn action-btn-outline" id="helpBtn">
+                            <i class="bi bi-question-circle"></i> HELP
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="container-fluid mt-4">
+            <!-- Input Section -->
+            <div class="content-card">
+                <div class="content-header">
+                    <span class="content-title">Input Text</span>
+                    <span class="content-badge" id="currentCategory">EMAIL</span>
+                </div>
+                <div class="content-body">
+                    <!-- Content Type Selector -->
+                    <div class="content-type-selector">
+                        <label for="contentType" class="form-label">Select Content Type:</label>
+                        <select class="form-select" id="contentType">
+                            <option value="">Select Content</option>
+                            <option value="email">Email</option>
+                            <option value="design">Design</option>
+                            <option value="code">Code</option>
+                            <option value="image">Image</option>
+                            <option value="content">Content</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="inputText" class="form-label">Enter your text below:</label>
+                        <textarea class="form-control input-textarea" id="inputText" placeholder=""></textarea>
+                    </div>
+                    <div class="text-center">
+                        <button class="action-btn" id="generateBtn">
+                            <i class="bi bi-magic"></i> GENERATE
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Section -->
+            <div class="content-card">
+                <div class="content-header">
+                    <span class="content-title">Enhanced Output</span>
+                    <span class="content-badge">READY TO COPY</span>
+                </div>
+                <div class="content-body">
+                    <div class="output-area" id="outputText">
+                        Your enhanced content will appear here after clicking the Generate button.
+                    </div>
+                    <button class="copy-btn" id="copyBtn">
+                        <i class="bi bi-clipboard"></i> COPY
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container">
+        <div class="toast align-items-center text-white bg-success border-0" id="copyToast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    Text copied to clipboard!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+        <div class="toast align-items-center text-white bg-info border-0" id="helpToast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    Select a content type from the dropdown or sidebar, enter your text, and click Generate to enhance your AI prompt with additional context and instructions!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Current category
+            let currentCategory = 'email';
+            
+            // Template content for different content types
+            const templates = {
+                email: {
+                    prefix: "Compose a professional email that is clear, concise, and effective. Include a compelling subject line, appropriate greeting, well-structured body with key points, and a clear call to action or conclusion. Consider the tone (formal/informal) and audience when crafting the message:\n\n",
+                    suffix: "\n\nPlease ensure your email is professional, well-structured, and achieves its intended purpose. Include appropriate formatting, check for grammar and spelling, and consider the recipient's perspective."
+                },
+                design: {
+                    prefix: "Create a design concept that is visually appealing, functional, and user-centered. Consider the target audience, brand identity, accessibility, and current design trends. Include details about color scheme, typography, layout, and any specific design elements needed:\n\n",
+                    suffix: "\n\nPlease ensure your design is aesthetically pleasing, functional, and meets the user's needs. Consider usability, accessibility standards, and how the design aligns with the overall brand or project goals."
+                },
+                code: {
+                    prefix: "Write clean, efficient, and well-documented code that follows best practices and industry standards. Include proper error handling, comments where necessary, and consider scalability and maintainability. Specify the programming language, frameworks, and any specific requirements:\n\n",
+                    suffix: "\n\nPlease ensure your code is well-structured, efficient, and follows industry best practices. Include appropriate comments, handle edge cases, and consider performance, security, and maintainability aspects."
+                },
+                image: {
+                    prefix: "Generate a detailed description for creating or analyzing an image. Include information about style, composition, color palette, mood, subject matter, and any specific elements or effects needed. Consider the purpose and intended audience of the image:\n\n",
+                    suffix: "\n\nPlease ensure your image description is detailed, clear, and captures all essential elements. Consider visual hierarchy, emotional impact, and how the image serves its intended purpose or communicates its message effectively."
+                },
+                content: {
+                    prefix: "Create engaging, informative, and well-structured content that resonates with the target audience. Include a compelling introduction, clear main points with supporting details, and a strong conclusion. Consider SEO, tone of voice, and the platform where this content will be published:\n\n",
+                    suffix: "\n\nPlease ensure your content is engaging, well-structured, and achieves its communication goals. Consider readability, SEO optimization, and how it aligns with your brand voice and audience needs."
+                }
+            };
+
+            // Initialize data stream animation
+            function createDataStream() {
+                const stream = document.getElementById('dataStream');
+                for (let i = 0; i < 10; i++) {
+                    const line = document.createElement('div');
+                    line.className = 'data-line';
+                    line.style.left = Math.random() * 100 + '%';
+                    line.style.animationDelay = Math.random() * 3 + 's';
+                    line.style.animationDuration = (3 + Math.random() * 2) + 's';
+                    stream.appendChild(line);
+                }
+            }
+            createDataStream();
+
+            // Update current date and time
+            function updateDateTime() {
+                const now = new Date();
+                const dateTimeString = now.toLocaleString();
+                document.getElementById('currentDateTime').textContent = dateTimeString;
+            }
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+
+            // Sidebar functionality
+            document.getElementById('sidebarToggle').addEventListener('click', function() {
+                const sidebar = document.getElementById('sidebar');
+                const mainContainer = document.getElementById('mainContainer');
+                const toggle = document.getElementById('sidebarToggle');
+                
+                // Check if we're on mobile
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.toggle('mobile-open');
+                } else {
+                    sidebar.classList.toggle('collapsed');
+                    mainContainer.classList.toggle('expanded');
+                    toggle.classList.toggle('shifted');
+                }
+            });
+
+            // Switch between different content categories
+            document.querySelectorAll('.sidebar-item[data-category]').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.sidebar-item').forEach(el => {
+                        el.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Update the category badge
+                    const category = this.getAttribute('data-category');
+                    document.getElementById('currentCategory').textContent = category.toUpperCase();
+                    
+                    // Update current category
+                    currentCategory = category;
+                    
+                    // Update the dropdown to match
+                    document.getElementById('contentType').value = category;
+                    
+                    // Show notification
+                    showToast(`Switched to ${category} category`, 'info');
+                    
+                    // Close sidebar on mobile after selection
+                    if (window.innerWidth <= 768) {
+                        document.getElementById('sidebar').classList.remove('mobile-open');
+                    }
+                });
+            });
+
+            // Content type selector functionality
+            document.getElementById('contentType').addEventListener('change', function() {
+                const selectedType = this.value;
+                
+                if (selectedType && templates[selectedType]) {
+                    // Update the sidebar to match
+                    document.querySelectorAll('.sidebar-item').forEach(el => {
+                        el.classList.remove('active');
+                    });
+                    document.querySelector(`.sidebar-item[data-category="${selectedType}"]`).classList.add('active');
+                    document.getElementById('currentCategory').textContent = selectedType.toUpperCase();
+                    currentCategory = selectedType;
+                    
+                    // Show notification
+                    showToast(`Switched to ${selectedType} category`, 'info');
+                }
+            });
+
+            // Generate enhanced content
+            document.getElementById('generateBtn').addEventListener('click', function() {
+                const inputText = document.getElementById('inputText').value;
+                
+                if (!inputText.trim()) {
+                    showToast('Please enter some text first!', 'warning');
+                    return;
+                }
+                
+                const prefix = templates[currentCategory].prefix;
+                const suffix = templates[currentCategory].suffix;
+                
+                const enhancedContent = prefix + inputText + suffix;
+                
+                document.getElementById('outputText').textContent = enhancedContent;
+                
+                // Scroll to output
+                document.getElementById('outputText').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // Copy to clipboard using modern Clipboard API
+            document.getElementById('copyBtn').addEventListener('click', async function() {
+                const outputText = document.getElementById('outputText').textContent;
+                
+                if (outputText === "Your enhanced content will appear here after clicking the Generate button.") {
+                    showToast('Nothing to copy yet! Generate content first.', 'warning');
+                    return;
+                }
+                
+                try {
+                    await navigator.clipboard.writeText(outputText);
+                    
+                    const copyBtn = document.getElementById('copyBtn');
+                    copyBtn.classList.add('copied');
+                    copyBtn.innerHTML = '<i class="bi bi-check"></i> COPIED';
+                    
+                    const toast = new bootstrap.Toast(document.getElementById('copyToast'));
+                    toast.show();
+                    
+                    setTimeout(() => {
+                        copyBtn.classList.remove('copied');
+                        copyBtn.innerHTML = '<i class="bi bi-clipboard"></i> COPY';
+                    }, 2000);
+                } catch (err) {
+                    // Fallback for older browsers
+                    const tempTextarea = document.createElement('textarea');
+                    tempTextarea.value = outputText;
+                    document.body.appendChild(tempTextarea);
+                    tempTextarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempTextarea);
+                    
+                    showToast('Text copied to clipboard!', 'success');
+                }
+            });
+
+            // Clear all fields
+            document.getElementById('clearAllBtn').addEventListener('click', function() {
+                document.getElementById('inputText').value = '';
+                document.getElementById('outputText').textContent = 'Your enhanced content will appear here after clicking the Generate button.';
+            });
+
+            // Reset all settings
+            document.getElementById('resetAllBtn').addEventListener('click', function() {
+                document.getElementById('inputText').value = '';
+                document.getElementById('outputText').textContent = 'Your enhanced content will appear here after clicking the Generate button.';
+                document.getElementById('contentType').value = '';
+                
+                document.querySelectorAll('.sidebar-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelector('.sidebar-item[data-category="email"]').classList.add('active');
+                document.getElementById('currentCategory').textContent = 'EMAIL';
+                currentCategory = 'email';
+                
+                showToast('All settings have been reset', 'info');
+            });
+
+            // Show help
+            document.getElementById('helpBtn').addEventListener('click', function() {
+                const toast = new bootstrap.Toast(document.getElementById('helpToast'));
+                toast.show();
+            });
+
+            // Helper function to show toast notifications
+            function showToast(message, type) {
+                const toast = document.createElement('div');
+                toast.className = `toast align-items-center text-white bg-${type} border-0`;
+                toast.setAttribute('role', 'alert');
+                toast.innerHTML = `
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                `;
+                
+                const container = document.querySelector('.toast-container');
+                container.appendChild(toast);
+                
+                const bsToast = new bootstrap.Toast(toast);
+                bsToast.show();
+                
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+
+            // Handle window resize for responsive behavior
+            window.addEventListener('resize', function() {
+                const sidebar = document.getElementById('sidebar');
+                const mainContainer = document.getElementById('mainContainer');
+                const toggle = document.getElementById('sidebarToggle');
+                
+                if (window.innerWidth <= 768) {
+                    // Mobile view
+                    sidebar.classList.remove('collapsed');
+                    mainContainer.classList.remove('expanded');
+                    toggle.classList.remove('shifted');
+                    sidebar.classList.remove('mobile-open');
+                } else {
+                    // Desktop view
+                    sidebar.classList.remove('mobile-open');
+                    if (!sidebar.classList.contains('collapsed')) {
+                        mainContainer.classList.remove('expanded');
+                        toggle.classList.add('shifted');
+                    }
+                }
+            });
+
+            // Initial check for responsive behavior
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('collapsed');
+                document.getElementById('mainContainer').classList.remove('expanded');
+                document.getElementById('sidebarToggle').classList.remove('shifted');
+            }
+        });
+    </script>
+</body>
+</html>
